@@ -7,7 +7,7 @@ namespace BorderExpander
     internal class BoatMover
     {
         public static bool movingBoat;
-        public static IEnumerator IMoveBoat(Vector3 targetPos, Quaternion targetRot, Transform boat)
+        public static IEnumerator IMoveBoat(Vector3 targetPos, Transform boat)
         {
             movingBoat = true;
             yield return new WaitUntil(() => (GameState.wasInSettingsMenu == false));
@@ -23,30 +23,19 @@ namespace BorderExpander
                 Vector3 anchorPos = Vector3.zero;
                 if (anchor) 
                 {
-                    ropes.GetAnchorController().ResetAnchor();
+                    //ropes.GetAnchorController().ResetAnchor();
                     anchorPos = anchor.transform.position - boat.position;
                 }
-                //else ModConsoleLog.Warn(Plugin.instance.Info, "couldn't find boat's anchor!");
-
-                damage.waterLevel = 0;
-                damage.enabled = true;
 
                 boat.GetComponent<BoatProbes>().dontUpdateVelocity = true;
 
-                //yield return new WaitForFixedUpdate();
-                //yield return new WaitForFixedUpdate();
-                //yield return new WaitForEndOfFrame();
-                //yield return new WaitForEndOfFrame();
-
-                boat.position = targetPos;
-                boat.GetComponent<Rigidbody>().velocity = Vector3.zero;
+                boat.position = FloatingOriginManager.instance.RealPosToShiftingPos(targetPos);
 
                 if (anchor)
                 {
+                    anchor.GetComponent<Rigidbody>().isKinematic = true;
                     anchor.transform.position = anchorPos + boat.position;
-                    anchor.GetComponent<Rigidbody>().velocity = Vector3.zero;
-                    //ModConsoleLog.Log(Plugin.instance.Info, "moved anchor to " + anchor.transform.position);
-
+                    anchor.GetComponent<Rigidbody>().isKinematic = false;
                 }
 
                 yield return new WaitForFixedUpdate();
@@ -56,17 +45,8 @@ namespace BorderExpander
 
                 if (damage.sunk)
                 {
-                    boat.transform.rotation = damage.GetSinkRotation();
                     boat.GetComponent<BoatLocalItems>().SetItemsLoaded(state: false);
                 }
-
-                yield return new WaitForFixedUpdate();
-                yield return new WaitForFixedUpdate();
-                yield return new WaitForEndOfFrame();
-                yield return new WaitForEndOfFrame();
-
-                boat.transform.rotation = targetRot;
-                boat.GetComponent<Rigidbody>().angularVelocity = Vector3.zero;
 
                 yield return new WaitForFixedUpdate();
                 yield return new WaitForFixedUpdate();

@@ -79,9 +79,9 @@ namespace BorderExpander
             }
             #endregion
             #region circumnavigation
-            if (GameState.justWokeUp && (___currentGlobePos.x > 180 || ___currentGlobePos.x < -180))
+            if (GameState.justWokeUp && !BoatMover.movingBoat && !GameState.recovering && (___currentGlobePos.x > 180 || ___currentGlobePos.x < -180))
             {
-                //Debug.Log("Transposing Boat");
+                Debug.Log("BorderExpander circumnav. Starting coords = " + ___currentGlobePos.ToString());
                 float sub = 180 * 9000;
                 Vector3 currentPos = FloatingOriginManager.instance.ShiftingPosToRealPos(GameState.lastBoat.transform.position);
                 float transpose = -sub + (currentPos.x - sub);
@@ -100,14 +100,14 @@ namespace BorderExpander
                     relVectors[i] = nearbyBoats[i].transform.position - GameState.lastBoat.position;
                 }
 
-                FloatingOriginManager.instance.StartCoroutine(BoatMover.IMoveBoat(targetPos, boat.rotation, boat));
+                FloatingOriginManager.instance.StartCoroutine(BoatMover.IMoveBoat(targetPos, boat));
 
                 if (nearbyBoats.Length > 0 && relVectors.Length > 0)
                 {
                     for (int j = 0; j < nearbyBoats.Length; j++)
                     {
                         Transform nb = nearbyBoats[j].transform;
-                        FloatingOriginManager.instance.StartCoroutine(BoatMover.IMoveBoat(targetPos + relVectors[j], nb.transform.rotation, nb));
+                        FloatingOriginManager.instance.StartCoroutine(BoatMover.IMoveBoat(targetPos + relVectors[j], nb));
 
                     }
                 }
