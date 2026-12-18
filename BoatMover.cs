@@ -28,7 +28,11 @@ namespace BorderExpander
                 }
 
                 boat.GetComponent<BoatProbes>().dontUpdateVelocity = true;
-
+                var bs = boat.GetComponent<RigidbodySafetyMonitor>();
+                if (bs != null)
+                {
+                    bs.enabled = false;
+                }
                 boat.position = FloatingOriginManager.instance.RealPosToShiftingPos(targetPos);
 
                 if (anchor)
@@ -52,7 +56,10 @@ namespace BorderExpander
                 yield return new WaitForFixedUpdate();
                 yield return new WaitForEndOfFrame();
                 yield return new WaitForEndOfFrame();
-
+                if (bs != null)
+                {
+                    bs.enabled = true;
+                }
                 boat.GetComponent<BoatProbes>().dontUpdateVelocity = false;
             }
             finally
