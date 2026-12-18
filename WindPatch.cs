@@ -3,11 +3,14 @@ using UnityEngine;
 
 namespace BorderExpander
 {
+    [HarmonyPatch(typeof(Wind))]
     public static class WindPatch
     {
         static Wind wind;
         static float defaultMinMagnitude;
 
+        [HarmonyPatch("Awake")]
+        [HarmonyPostfix]
         public static void AwakePatch(Wind __instance, float ___tradeWindInfluence, float ___minimumMagnitude)
         {
             wind = __instance;
@@ -18,8 +21,13 @@ namespace BorderExpander
             TradeWinds.SortRegions();
         }
 
-        public static bool GetTradeWindPatch(ref Vector3 __result, ref float ___tradeWindInfluence, ref float ___minimumMagnitude)
+        [HarmonyPatch("GetCurrentTradeWind")]
+        [HarmonyPrefix]
+        public static bool GetTradeWindPatch(ref Vector3 __result, ref float ___tradeWindInfluence, ref float ___minimumMagnitude, bool __runOriginal)
         {
+            // skip of some other mod is replacing already
+            if (!__runOriginal) return __runOriginal;
+
             var region = TradeWinds.GetCurrentTradeWindRegion();
             ___minimumMagnitude = defaultMinMagnitude;
             if (region.name != "none")
